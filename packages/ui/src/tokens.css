@@ -1,0 +1,99 @@
+/* Design tokens. The only place colours, radii and shadows are defined. */
+:root {
+  --bg-1: #e3f0f0;
+  --bg-2: #edf1f4;
+  --bg-3: #f1f6f7;
+  --surface: rgb(245 249 252 / 0.85);
+  --surface-solid: #ffffff;
+  --ink: #10191a;
+  --ink-2: #122022;
+  --muted: #566163; /* darkened from #6B7678, which fails WCAG AA on cards and backgrounds */
+  --chip: #e2eceb;
+  --line: #e1e8ea;
+  --control-line: #7d898b; /* 3:1 outline for inputs */
+  --lime: #dbf4aa;
+  --lime-deep: #c9e58f;
+  --teal: #96d7cf;
+  --teal-deep: #88c7bd;
+  --pink: #f1b5b9;
+  --pink-deep: #daa5aa;
+  --success: #16743b;
+  --danger: #b92f26; /* darkened from #C8372D so error text passes on every neutral surface */
+  --frame: #b5b8be;
+
+  /* Institutions may override these two. Status colours stay fixed. */
+  --accent: var(--ink-2);
+  --on-accent: #ffffff;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-bg-1: var(--bg-1);
+  --color-bg-2: var(--bg-2);
+  --color-bg-3: var(--bg-3);
+  --color-surface: var(--surface);
+  --color-solid: var(--surface-solid);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-chip: var(--chip);
+  --color-line: var(--line);
+  --color-control: var(--control-line);
+  --color-lime: var(--lime);
+  --color-lime-deep: var(--lime-deep);
+  --color-teal: var(--teal);
+  --color-teal-deep: var(--teal-deep);
+  --color-pink: var(--pink);
+  --color-pink-deep: var(--pink-deep);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-frame: var(--frame);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+
+  --font-sans: 'Outfit Variable', 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Malayalam', 'Noto Sans Tamil', system-ui, sans-serif;
+  --radius-card: 24px;
+  --radius-tile: 18px;
+  --shadow-soft: 0 10px 40px rgb(16 25 26 / 0.06);
+  --text-title: 42px;
+  --text-title--line-height: 1.1;
+  --text-title--letter-spacing: -0.025em;
+  --text-card: 20px;
+  --text-card--line-height: 1.3;
+  --text-stat: 26px;
+  --text-stat--line-height: 1.2;
+}
+
+@layer base {
+  html { background: var(--bg-2); color: var(--ink); }
+  body {
+    font-size: 15px;
+    line-height: 1.5;
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(60% 70% at 0% 100%, #cfe9e2 0%, transparent 70%),
+      radial-gradient(50% 70% at 100% 75%, #d3e3f0 0%, transparent 70%),
+      radial-gradient(60% 60% at 45% 20%, var(--bg-3) 0%, transparent 80%),
+      linear-gradient(200deg, var(--bg-2), var(--bg-1));
+  }
+  button, [role='button'], select, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+@utility animate-rise { animation: rise 180ms ease-out; }
+@utility frosted { background: var(--surface); border: 1px solid rgb(255 255 255 / 0.7); backdrop-filter: blur(16px); box-shadow: var(--shadow-soft); }
