@@ -1,0 +1,23 @@
+{
+  "name": "@att/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@att/core": "*",
+    "@att/ui": "*",
+    "@fontsource-variable/outfit": "^5.3.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "jsqr": "^1.4.0",
+    "lucide-react": "^1.95.0",
+    "next": "^16.5.3",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "read-excel-file": "^9.3.32",
+    "tailwindcss": "^4.3.5"
+  },
+  "scripts": {
+    "build": "next build"
+  }
+}

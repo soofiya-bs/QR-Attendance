@@ -1,0 +1,39 @@
+{
+  "name": "attendance-saas",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^4.1.12"
+  },
+  "scripts": {
+    "setup": "node scripts/setup-env.mjs",
+    "start": "npm run setup && docker compose up --build --detach --wait",
+    "stop": "docker compose down",
+    "services": "npm run setup && docker compose up --detach --wait db redis mailpit",
+    "migrate": "tsx --env-file=.env packages/db/src/migrate-cli.ts",
+    "dev": "npm run services && npm run migrate && node scripts/dev.mjs",
+    "typecheck": "tsc -p tsconfig.json && tsc -p apps/web/tsconfig.json && tsc -p tests/e2e/tsconfig.json",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:api": "vitest run --project api",
+    "test:e2e": "playwright test"
+  }
+}
