@@ -1,0 +1,9 @@
+{
+  "name": "SBS Attendance", "short_name": "Attendance", "id": "/student", "start_url": "/student", "scope": "/",
+  "display": "standalone", "orientation": "portrait", "background_color": "#EDF1F4", "theme_color": "#EDF1F4",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
