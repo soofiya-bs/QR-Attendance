@@ -1,0 +1,73 @@
+name: attendance-saas
+
+x-app: &app
+  build: { context: ., dockerfile: docker/Dockerfile }
+  image: attendance-saas:local
+  restart: unless-stopped
+  environment: &env
+    NODE_ENV: production
+    DB_HOST: db
+    DB_PORT: "5432"
+    DB_NAME: attendance
+    REDIS_URL: redis://redis:6379
+    ROOT_URL: http://localhost:3000
+    COOKIE_SECURE: "false"
+    SMTP_URL: smtp://mailpit:1025
+    MAIL_FROM: ${MAIL_FROM}
+    SIGNUPS_PER_HOUR: ${SIGNUPS_PER_HOUR:-10}
+    API_ORIGIN: http://api:4000
+    COMPONENT_LIBRARY: "true"
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: att_owner
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:?run npm run setup}
+      POSTGRES_DB: attendance
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: ["db:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U att_owner -d attendance -h 127.0.0.1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:8-alpine
+    ports: ["127.0.0.1:6380:6379"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 2s, timeout: 3s, retries: 30 }
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["127.0.0.1:8025:8025", "127.0.0.1:1025:1025"]
+
+  migrate:
+    <<: *app
+    restart: "no"
+    command: ["node", "dist/migrate.js"]
+    environment:
+      <<: *env
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD}
+      DB_WORKER_PASSWORD: ${DB_WORKER_PASSWORD}
+    depends_on: { db: { condition: service_healthy } }
+  api:
+    <<: *app
+    command: ["node", "dist/api.js"]
+    environment: { <<: *env, DB_APP_PASSWORD: "${DB_APP_PASSWORD}", APP_SECRET: "${APP_SECRET}" }
+    depends_on: { migrate: { condition: service_completed_successfully }, redis: { condition: service_healthy } }
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4000/readyz"], interval: 3s, timeout: 3s, retries: 20 }
+  worker:
+    <<: *app
+    command: ["node", "dist/worker.js"]
+    environment: { <<: *env, DB_WORKER_PASSWORD: "${DB_WORKER_PASSWORD}" }
+    depends_on: { migrate: { condition: service_completed_successfully } }
+  web:
+    <<: *app
+    working_dir: /app/apps/web
+    command: ["node", "/app/node_modules/next/dist/bin/next", "start", "-p", "3000"]
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: { api: { condition: service_healthy } }
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/robots.txt"], interval: 3s, timeout: 3s, retries: 20 }
+
+volumes:
+  db:
